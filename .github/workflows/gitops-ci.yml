@@ -1,0 +1,20 @@
+name: GitOps CI/CD
+on: [pull_request]
+permissions: { contents: read, id-token: write }  # Secure OIDC for Azure
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Test Flask App
+      run: python -m unittest discover  # test_app.py with basic test
+    - name: Lint Dockerfile
+      uses: hadolint/hadolint-action@v3.1.0  # Pinned, verified action
+#  deploy-preview:  # Simulate infra check
+#    if: github.event_name == 'pull_request'
+#    steps:
+#    - uses: actions/checkout@v4
+#    - uses: hashicorp/setup-terraform@v3  # Pinned
+#    - name: Terraform Plan
+#      env: { ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}, ARM_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}, ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUB_ID }}, ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }} }
+#      run: terraform init && terraform plan
